@@ -124,7 +124,7 @@ def register():
                 photo=uploaded_photo()
                 available = {str(x['id']): x['title'] for x in c.execute("SELECT id,title FROM content WHERE kind='courses'")}
                 if not selected <= available.keys(): raise ValueError()
-                y=date.today().year;c.execute('INSERT INTO counters VALUES(%s,1) ON CONFLICT(year) DO UPDATE SET n=n+1',(y,));n=c.execute('SELECT n FROM counters WHERE year=%s',(y,)).fetchone()['n'];number=f'YCM/{y}/BVK{n:03d}'
+                y=date.today().year;c.execute('INSERT INTO counters VALUES(%s,1) ON CONFLICT(year) DO UPDATE SET n=counters.n+1',(y,));n=c.execute('SELECT n FROM counters WHERE year=%s',(y,)).fetchone()['n'];number=f'YCM/{y}/BVK{n:03d}'
                 cur=c.execute('INSERT INTO members(number,name,phone,password,dob,gender,region,district,ward,email,education,occupation,interest,joined) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id',(number,f['name'],f['phone'],generate_password_hash(f['password']),f['dob'],*[f.get(k,'') for k in ['gender','region','district','ward','email','education','occupation']],', '.join(available[i] for i in sorted(selected)),date.today().isoformat()));uid=cur.fetchone()['id']
                 c.execute("UPDATE members SET member_type=%s,approval='pending',photo=%s WHERE id=%s",(member_type,photo,uid))
                 if selected:c.executemany('INSERT INTO enroll VALUES(%s,%s)',[(uid,int(i)) for i in selected])
